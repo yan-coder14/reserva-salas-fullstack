@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ config.titulo }} · Panel de Reservas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="saltar" href="#principal">Saltar al contenido</a>
+
+<header class="encabezado">
+  <div class="contenedor">
+    <p class="etiqueta-sistema">Panel de operación local · Datos ficticios</p>
+    <h1>{{ config.titulo }}</h1>
+    <p class="subtitulo">Gestiona solicitantes, disponibilidad por hora y ocupación diaria en bloques de 60 minutos (08:00 a 17:00, hora de Puerto Rico).</p>
+  </div>
+</header>
+
+<main id="principal" class="contenedor tablero">
+  <p id="mensaje" class="aviso aviso-ok" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p id="error" class="aviso aviso-error" role="alert" tabindex="-1"></p>
+
+  <section class="tarjeta" aria-labelledby="titulo-persona">
+    <div class="encabezado-seccion">
+      <span class="paso-num" aria-hidden="true">1</span>
+      <div>
+        <h2 id="titulo-persona">Registrar solicitante</h2>
+        <p class="descripcion-seccion">Si la persona ya aparece en el selector del paso 2, continúa directamente allí.</p>
+      </div>
+    </div>
+    <form id="form-persona">
+      <div class="campo">
+        <label for="nombre">Nombre completo ficticio (requerido)</label>
+        <input id="nombre" name="nombre" required minlength="2" maxlength="80" autocomplete="off" placeholder="Ej. Camila Ortiz">
+      </div>
+      <div class="campo">
+        <label for="email">Correo electrónico ficticio (requerido)</label>
+        <input id="email" name="email" type="email" required maxlength="120" aria-describedby="ayuda-email" autocomplete="off" placeholder="estudiante3@example.org">
+        <p id="ayuda-email" class="ayuda">Ejemplo: estudiante3@example.org (se guarda en minúsculas y no puede repetirse).</p>
+      </div>
+      <button type="submit" class="btn-primario">Registrar persona</button>
+    </form>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="titulo-reserva">
+    <div class="encabezado-seccion">
+      <span class="paso-num" aria-hidden="true">2</span>
+      <div>
+        <h2 id="titulo-reserva">Reservar {{ config.recurso|lower }}</h2>
+        <p class="descripcion-seccion">Todos los campos son obligatorios. La disponibilidad corresponde a la sala elegida.</p>
+      </div>
+    </div>
+    <form id="form-reserva">
+      <div class="campo">
+        <label for="persona">Persona solicitante</label>
+        <select id="persona" required><option value="">Selecciona una persona</option></select>
+      </div>
+      <div class="campo">
+        <label for="recurso">{{ config.recurso }} y {{ config.categoria|lower }}</label>
+        <select id="recurso" required><option value="">Selecciona un recurso</option></select>
+      </div>
+      <div class="fila-doble">
+        <div class="campo">
+          <label for="fecha">Fecha de reserva</label>
+          <input id="fecha" type="date" value="{{ hoy }}" min="{{ hoy }}" max="{{ max_fecha }}" required aria-describedby="ayuda-fecha">
+          <p id="ayuda-fecha" class="ayuda">Desde hoy hasta los próximos 30 días.</p>
+        </div>
+        <div class="campo campo-accion">
+          <button type="button" id="ver-horarios" class="btn-secundario">Consultar horarios</button>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="hora">Bloque horario (Puerto Rico)</label>
+        <select id="hora" required disabled><option value="">Selecciona recurso y fecha</option></select>
+        <p id="ayuda-hora" class="ayuda" aria-live="polite"></p>
+      </div>
+      <div class="campo">
+        <label for="motivo">Motivo de la reserva</label>
+        <textarea id="motivo" rows="3" required minlength="5" maxlength="200" aria-describedby="ayuda-motivo" placeholder="Ej. Preparar exposición del curso"></textarea>
+        <p id="ayuda-motivo" class="ayuda">Entre 5 y 200 caracteres. Ejemplo: Preparar exposición del curso.</p>
+      </div>
+      <button type="submit" id="crear-reserva" class="btn-primario" disabled>Crear reserva</button>
+    </form>
+  </section>
+
+  <section class="tarjeta tarjeta-ancha" aria-labelledby="titulo-lista">
+    <div class="encabezado-seccion">
+      <span class="paso-num" aria-hidden="true">3</span>
+      <div>
+        <h2 id="titulo-lista" tabindex="-1">Agenda diaria y cancelaciones</h2>
+        <p class="descripcion-seccion">La lista muestra las reservas de la fecha del paso 2 y puede filtrarse por {{ config.recurso|lower }}. El resumen siempre contabiliza todas las salas del día.</p>
+      </div>
+    </div>
+
+    <div class="controles-lista">
+      <div class="campo">
+        <label for="filtro-recurso">Filtrar por {{ config.recurso|lower }}</label>
+        <select id="filtro-recurso"><option value="">Todos</option></select>
+      </div>
+      <button type="button" id="actualizar" class="btn-secundario">Actualizar lista y resumen</button>
+    </div>
+
+    <p id="resumen" class="resumen-caja"></p>
+    <ul id="por-recurso" class="resumen-grid"></ul>
+    <ul id="reservas" class="reservas"></ul>
+  </section>
+
+  <noscript><p class="aviso aviso-error">Activa JavaScript para usar los formularios de este panel.</p></noscript>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p>Prototipo educativo local · COMP2053 Fullstack Development · Cancelar elimina el registro y libera el bloque.</p>
+  </div>
+</footer>
+</body>
+</html>

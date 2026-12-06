@@ -1,24 +1,25 @@
-# 01 · Inicio del proyecto
+# 01 · Inicio y configuración del proyecto
 
-1. Lean las secciones 2 a 6 de la [guía del proyecto final](../guia/00-Guia_del_proyecto_final.md). Elijan salas, computadoras o tutorías, asignen las tareas de la sección 5 y acuerden la agenda del equipo. Pueden usar bloques de 25 a 30 minutos con pausas.
-2. Antes de editar el código, creen **un único repositorio de GitHub por equipo** y den acceso a cada integrante y al docente. Pueden trabajar en un repositorio privado.
-3. Un integrante crea la copia del equipo. Para una copia pública, abran el [repositorio base del curso](https://github.com/javierdastas/comp2053), seleccionen **Fork**, escojan un nombre y pulsen **Create fork**. Continúen con el paso 4. Para un repositorio privado o independiente, [descarguen el código base en ZIP](https://github.com/javierdastas/comp2053/archive/refs/heads/main.zip), extráiganlo y creen un repositorio vacío en GitHub. Desde la carpeta principal que acaban de extraer, donde están `README.md`, `guia/` y `codigo/`, ejecuten los siguientes comandos. Sustituyan `URL_DEL_EQUIPO` por la dirección HTTPS del nuevo repositorio.
+Este documento describe la configuración inicial de la aplicación **Reservas de Salas**, desarrollada para el curso **COMP 2053 · Fullstack Development** bajo modalidad individual.
 
-```bash
-git init -b main
-git add .
-git status --short
-git commit -m "Inicia el proyecto con la base del curso"
-git remote add origin URL_DEL_EQUIPO
-git push -u origin main
-```
+## Alcance y variante elegida
 
-4. Cada integrante que necesite su copia local clona el repositorio **del equipo** con `git clone URL_DEL_EQUIPO`. Comprueben que GitHub muestra los archivos dentro de `codigo/sql`, los formularios y las pruebas. Abran una rama para su primera tarea y acuerden quién la revisará. [Procedimiento de GitHub en la guía](../guia/00-Guia_del_proyecto_final.md#repositorio-github-obligatorio-y-copia-de-la-base)
-5. Abran una terminal en `codigo` y sigan la [instalación](02-INSTALACION.md). Usen únicamente el SQL de su variante. Cada integrante copia `.env.example` en su propia computadora y llama `.env` a la copia. [Qué es un .env y qué se sube a GitHub](../guia/00-Guia_del_proyecto_final.md#qué-es-un-env)
-6. Guarden las capturas de pantalla de la etapa 1. En la [bitácora](../plantillas/Bitacora_equipo.md), describan las tareas realizadas, los acuerdos y el script SQL elegido. Anoten qué funcionó y en qué archivo retomarán el trabajo.
+- **Contexto:** Variante A — Reservas de salas (`PROYECTO=salas`)
+- **Base de datos:** `fullstack_salas` (`MariaDB 10.4.32` / `MySQL 8.4`)
+- **Autor:** `Yaniel Rivera Rodriguez`
+- **Estructura del repositorio:**
+  - `codigo/`: Aplicación Flask, modelos SQLAlchemy, scripts SQL (`salas.sql`), interfaz HTML/CSS/JS y pruebas automatizadas (`pytest`).
+  - `documentacion/`: Diagrama entidad-relación, capturas de verificación y resumen de documentación.
+  - `plantillas/`: Bitácora de desarrollo, matriz de pruebas (`P1`–`P14` + prueba propia) y ficha de entrega.
+  - `presentacion/`: Presentación autónoma (`resumen.pptx`), subtítulos y transcripción de la demostración.
 
-## Qué deben desarrollar
+## Flujo de trabajo y personalizaciones desarrolladas
 
-El código inicial permite ejecutar y estudiar el flujo completo. En su copia, adapten los datos, construyan el filtro del listado descrito en la etapa 6, comprueben una decisión de interfaz y añadan una prueba propia. Identifiquen en sus pull requests la parte que implementaron y el resultado que obtuvieron. [Tutorial y rúbricas](../guia/00-Guia_del_proyecto_final.md)
+Partiendo de la arquitectura base de tres tablas (`personas`, `recursos`, `reservas`), se implementaron y verificaron los siguientes ajustes propios del dominio:
 
-**Siguiente lectura** · [02 · Instalación y ejecución](02-INSTALACION.md)
+1. **Catálogo ampliado (`codigo/sql/salas.sql`):** Se incorporó un cuarto recurso (`Sala A104 — Presentaciones`), elevando la capacidad diaria de `27` a `36` bloques horarios de 60 minutos (`08:00` a `17:00`).
+2. **Filtro independiente del listado (`codigo/templates/index.html`, `codigo/static/app.js`):** Se añadió el selector `#filtro-recurso` (*"Filtrar por sala"*), separando los parámetros de consulta de `GET /api/reservas` de los de `GET /api/resumen` para mantener intacto el cálculo global de ocupación diaria.
+3. **Interfaz accesible y responsive (`codigo/static/styles.css`):** Se personalizó el diseño visual con paleta azul royale, tarjetas numeradas, foco visible (`:focus-visible`) y adaptación fluida desde `360px` hasta `1280px`.
+4. **Cobertura de pruebas (`codigo/tests/test_app.py`):** Se añadió la prueba unitaria `test_cuatro_salas_resumen_y_filtro_independiente` y se completó la matriz de integración en MariaDB.
+
+**Siguiente lectura:** [02 · Instalación y ejecución](02-INSTALACION.md)
